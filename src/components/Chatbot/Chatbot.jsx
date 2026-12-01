@@ -1,21 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion as Motion } from "framer-motion";
-import { ArrowRight, LoaderCircle, MessageCircle, Send, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, House, LoaderCircle, MessageCircle, Send, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../../libs/api-routes";
 import "./Chatbot.css";
 
 const QUICK_PROMPTS = ["What services do you offer?", "What are your prices?", "Book a pickup", "Where is your shop?"];
+const MAIN_MENU_MESSAGE = {
+  role: "assistant",
+  text: "Hi! I’m the Divine Laundry assistant. Ask me about services, prices, pickup or an order.",
+};
 
 export default function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState("");
-  const [messages, setMessages] = useState([
-    {
-      role: "assistant",
-      text: "Hi! I’m the Divine Laundry assistant. Ask me about services, prices, pickup or an order.",
-    },
-  ]);
+  const [messages, setMessages] = useState([MAIN_MENU_MESSAGE]);
   const [isSending, setIsSending] = useState(false);
   const bottomRef = useRef(null);
   const navigate = useNavigate();
@@ -51,6 +50,18 @@ export default function Chatbot() {
     } finally {
       setIsSending(false);
     }
+  }
+
+  function goBack() {
+    if (isSending || messages.length <= 1) return;
+    setMessages((current) => current.slice(0, -2));
+    setDraft("");
+  }
+
+  function goToMainMenu() {
+    if (isSending) return;
+    setMessages([MAIN_MENU_MESSAGE]);
+    setDraft("");
   }
 
   return (
@@ -110,6 +121,25 @@ export default function Chatbot() {
               )}
               <div ref={bottomRef} />
             </div>
+
+            <nav className="chatbot-navigation" aria-label="Chat navigation">
+              <button
+                type="button"
+                className="chatbot-nav-button"
+                onClick={goBack}
+                disabled={isSending || messages.length <= 1}
+              >
+                <ArrowLeft size={15} /> Back
+              </button>
+              <button
+                type="button"
+                className="chatbot-nav-button"
+                onClick={goToMainMenu}
+                disabled={isSending}
+              >
+                <House size={15} /> Main menu
+              </button>
+            </nav>
 
             {messages.length === 1 && (
               <div className="chatbot-prompts">

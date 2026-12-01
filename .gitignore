@@ -24,6 +24,3 @@ dist-ssr
 *.sw?
 .env
 /server/data/
-
-# Backend lives in a separate repo
-/server/

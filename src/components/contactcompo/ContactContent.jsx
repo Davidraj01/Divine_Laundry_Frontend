@@ -1,58 +1,41 @@
 import { useState } from "react";
-import { ArrowRight, CheckCircle2, Clock3, Facebook, Instagram, LoaderCircle, Mail, MapPin, Phone } from "lucide-react";
-import { api } from "../../libs/api-routes";
+import { ArrowRight, Clock3, Facebook, Instagram, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 
 const INITIAL_FORM = { name: "", email: "", phone: "", message: "" };
+const WHATSAPP_NUMBER = "919994264467";
 const SHOP_MAP_URL = "https://www.google.com/maps/place/Divine+Laundry+Tambaram/@12.9143322,80.1240159,17z/data=!4m6!3m5!1s0x3a525f1669b10899:0x61dd684de559f54b!8m2!3d12.9143322!4d80.1265908!16s%2Fg%2F11myzflt0_?hl=en-US&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D";
 const SHOP_MAP_EMBED_URL = "https://maps.google.com/maps?q=12.9143322,80.1265908&z=17&output=embed";
 
 export default function ContactContent({ pageHeading = false }) {
   const [form, setForm] = useState(INITIAL_FORM);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-  const directEmailHref = `mailto:info@divinelaundry.in?subject=${encodeURIComponent(
-    `Website inquiry from ${form.name || "website visitor"}`,
-  )}&body=${encodeURIComponent(
-    [
-      `Name: ${form.name}`,
-      `Email: ${form.email}`,
-      `Phone: ${form.phone || "Not provided"}`,
-      "",
-      "Message:",
-      form.message,
-    ].join("\n"),
-  )}`;
+  const [whatsappUrl, setWhatsappUrl] = useState("");
 
   function updateField(event) {
     setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
   }
 
-  async function submitMessage(event) {
+  function submitMessage(event) {
     event.preventDefault();
-    setError("");
-    setSuccess("");
-    setIsSubmitting(true);
-    try {
-      const result = await api.submitContact(form);
-      setSuccess(result.message);
-      setForm(INITIAL_FORM);
-    } catch (requestError) {
-      setError(
-        requestError instanceof TypeError
-          ? "We couldn't connect to our contact service. Your message is still here; you can email us directly below."
-          : requestError.message,
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
+    const message = [
+      "Hello Divine Laundry, I have a question.",
+      "",
+      `Name: ${form.name.trim()}`,
+      `Email: ${form.email.trim()}`,
+      `Phone: ${form.phone.trim() || "Not provided"}`,
+      "",
+      "Message:",
+      form.message.trim(),
+    ].join("\n");
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    setWhatsappUrl(url);
+    window.open(url, "_blank", "noopener,noreferrer");
   }
 
   return (
     <section id="contact" className="bg-[linear-gradient(135deg,#c6dce2_0%,#dce9ed_52%,#c9dfe5_100%)] px-5 py-12 sm:px-8 sm:py-14">
       <div className="mx-auto max-w-7xl">
         <div className="mb-7 max-w-3xl">
-          <span className="mb-2 block text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#087a98]">We’re happy to help</span>
+          <span className="mb-2 block text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#087a98] mt-3">We’re happy to help</span>
           {pageHeading ? (
             <h1 className="text-3xl font-bold tracking-tight text-[#09254c] sm:text-5xl">
               Let’s make your <span className="font-serif font-normal italic text-[#0786a5]">wardrobe</span> divine.
@@ -136,18 +119,17 @@ export default function ContactContent({ pageHeading = false }) {
             </a>
           </div>
 
-          <form onSubmit={submitMessage} className="rounded-2xl border border-[#dce7ed] bg-white p-5 shadow-[0_12px_36px_rgba(7,30,61,.07)] sm:p-7">
+          <form onSubmit={submitMessage} onChange={() => setWhatsappUrl("")} className="rounded-2xl border border-[#dce7ed] bg-white p-5 shadow-[0_12px_36px_rgba(7,30,61,.07)] sm:p-7">
             <h2 className="text-xl font-extrabold text-[#09254c]">Send us a message</h2>
-            <p className="mb-5 mt-1.5 text-sm text-[#607386]">Share a few details and our team will be in touch.</p>
-            {error && (
-              <div role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-                <p>{error}</p>
-                <a href={directEmailHref} className="mt-2 inline-block font-bold underline underline-offset-2">
-                  Email your message to info@divinelaundry.in
+            <p className="mb-5 mt-1.5 text-sm text-[#607386]">Share your details and send your request directly to our team on WhatsApp.</p>
+            {whatsappUrl && (
+              <div role="status" className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+                <p>Your message is ready in WhatsApp. Review it there and tap Send to contact our team.</p>
+                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-2 font-bold underline underline-offset-2">
+                  <MessageCircle size={16} /> Open WhatsApp message
                 </a>
               </div>
             )}
-            {success && <p role="status" className="mb-5 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"><CheckCircle2 className="mt-0.5 shrink-0" size={17} />{success}</p>}
 
             <div className="grid gap-5 sm:grid-cols-2">
               <ContactField label="Your name">
@@ -163,8 +145,8 @@ export default function ContactContent({ pageHeading = false }) {
                 <textarea name="message" rows={6} maxLength={2000} required value={form.message} onChange={updateField} placeholder="Tell us what you need..." />
               </ContactField>
             </div>
-            <button type="submit" disabled={isSubmitting} className="mt-5 flex w-full items-center justify-center gap-3 rounded-xl bg-[#092a5a] px-6 py-3.5 font-extrabold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#0b6383] disabled:cursor-wait disabled:opacity-70">
-              {isSubmitting ? <><LoaderCircle className="animate-spin" size={18} /> Sending...</> : <>Send message <ArrowRight size={18} /></>}
+            <button type="submit" className="mt-5 flex w-full items-center justify-center gap-3 rounded-xl bg-[#092a5a] px-6 py-3.5 font-extrabold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#0b6383]">
+              <MessageCircle size={18} /> Send via WhatsApp <ArrowRight size={18} />
             </button>
           </form>
         </div>

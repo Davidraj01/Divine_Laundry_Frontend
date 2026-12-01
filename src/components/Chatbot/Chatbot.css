@@ -177,6 +177,42 @@
   background: #c3edf2;
 }
 
+.chatbot-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  border-top: 1px solid #e2ebef;
+  background: #f4f8fa;
+}
+
+.chatbot-nav-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  color: #075d7c;
+  background: transparent;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.chatbot-nav-button:not(:disabled):hover {
+  color: #063c58;
+  background: #e2f2f5;
+}
+
+.chatbot-nav-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
 .chatbot-prompts {
   display: flex;
   flex-wrap: wrap;

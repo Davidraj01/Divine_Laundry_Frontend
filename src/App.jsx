@@ -17,7 +17,7 @@ function AppLayout() {
 
   useEffect(() => {
     setIsPageLoading(true);
-    const loadingTimer = window.setTimeout(() => setIsPageLoading(false), 1120);
+    const loadingTimer = window.setTimeout(() => setIsPageLoading(false), 1400);
     return () => window.clearTimeout(loadingTimer);
   }, [location.pathname]);
 
