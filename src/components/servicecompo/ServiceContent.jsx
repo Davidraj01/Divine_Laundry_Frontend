@@ -28,7 +28,7 @@ const SERVICES = [
     service: "Steam Ironing",
     description: "Smooth, crisp garments with a professional steam finish.",
     image: "https://images.pexels.com/photos/7641487/pexels-photo-7641487.jpeg",
-    note: "₹12 / piece",
+    note: "₹15 / piece",
   },
   {
     title: "Home Fabrics",

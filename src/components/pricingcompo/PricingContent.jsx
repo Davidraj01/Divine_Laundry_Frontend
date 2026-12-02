@@ -22,7 +22,7 @@ const PLANS = [
   {
     title: "Steam Ironing",
     service: "Steam Ironing",
-    price: "12",
+    price: "15",
     unit: "/ piece",
     subtitle: "A crisp, smooth finish",
     features: ["Professional steam press", "Saree pleating", "Same-day option"],
